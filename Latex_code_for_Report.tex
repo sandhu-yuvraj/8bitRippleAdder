@@ -1,0 +1,78 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{lmodern}
+\usepackage[a4paper,top=22mm,bottom=22mm,left=25mm,right=25mm]{geometry}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{fancyhdr}
+\usepackage{microtype}
+\usepackage{hyperref}
+
+\definecolor{kickercolor}{RGB}{23,49,77}
+\definecolor{primary}{RGB}{23,49,77}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=primary,
+  urlcolor=primary,
+  pdftitle={8-Bit Ripple-Carry Adder},
+  pdfauthor={Yuvraj Singh Sandhu}
+}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt plus 2pt minus 1pt}
+
+% Footer matching the report layout
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0.4pt}
+\fancyfoot[L]{\small ARK Embedded Selection}
+\fancyfoot[R]{\small \thepage}
+
+\begin{document}
+
+% Header block
+{\sffamily\bfseries\footnotesize\color{kickercolor} AERIAL ROBOTICS KHARAGPUR \;/\; EMBEDDED TASK 5}\par
+\vspace{4pt}
+{\sffamily\bfseries\LARGE 8-Bit Ripple-Carry Adder}\par
+\vspace{8pt}
+\noindent\textbf{Name}\quad Yuvraj Singh Sandhu \hfill \textbf{Roll No.}\quad 26MI10111\par
+\vspace{4pt}
+\noindent{\color{kickercolor}\rule{\linewidth}{0.7pt}}\par
+\vspace{8pt}
+
+\section{Design}
+
+I built an 8-bit ripple-carry adder in Verilog using eight instances of a 1-bit full adder. Each stage adds one bit from \texttt{a}, one bit from \texttt{b}, and its incoming carry. The first stage receives the external \texttt{cin}. Each stage passes its carry-out to the next stage, and the last stage produces the final \texttt{cout}. The complete unsigned result is \texttt{\{cout, sum[7:0]\}}.
+
+\section{Carry Propagation and Critical Path}
+
+A carry propagates when a stage passes its incoming carry to the next stage. For $255 + 1$, bit 0 adds $1 + 1$ and generates a carry. Bits 1 through 7 each add $1 + 0$ plus the incoming carry, producing a 0 sum bit and passing the carry onward. The final outputs are \texttt{sum = 00000000} and \texttt{cout = 1}, which together represent 256.
+
+The critical path is the path with the longest propagation delay. A carry entering at \texttt{cin} can propagate through all eight stages before \texttt{cout} settles. Each stage adds gate delay, so a longer carry chain increases the worst-case delay.
+
+\section{Simulation}
+
+I used Icarus Verilog to simulate the design and GTKWave to inspect the waveforms. The testbench includes four directed cases and ten random cases. At 25~ns, the waveform shows \texttt{a = FF}, \texttt{b = 01}, \texttt{cin = 0}, \texttt{sum = 00} (hexadecimal), and \texttt{cout = 1}, confirming the result for $255 + 1$. The testbench applies a new case every 10~ns. That interval controls the test timing, while the Verilog design models the logic without explicit gate delays.
+
+\section{Attachments}
+
+\begin{table}[!htbp]
+\centering
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{@{}l >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{File type} & \textbf{Filenames} \\
+\midrule
+Verilog design files & \texttt{fullAdder.v}, \texttt{rippleAdder8.v} \\
+Verilog testbenches & \texttt{fullAdder\_tb.v}, \texttt{rippleAdder8\_tb.v} \\
+Compiled simulation files & \texttt{fullAdder.vvp}, \texttt{fullAdder\_tb.vvp}, \texttt{rippleAdder8.vvp}, \texttt{rippleAdder8\_tb.vvp} \\
+Waveform data files & \texttt{fullAdder.vcd}, \texttt{rippleAdder8.vcd} \\
+GTKWave screenshots & \texttt{fullAdder.png}, \texttt{rippleAdder8.png} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\end{document}
